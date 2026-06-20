@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Glass Login - 玻璃登录</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* ---- 动态背景气泡 ---- */
+    .bg-bubbles {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .bubble {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(30px);
+      opacity: 0.3;
+      animation: float 8s ease-in-out infinite;
+    }
+    .bubble:nth-child(1) {
+      width: 220px; height: 220px;
+      background: linear-gradient(135deg, #ff6fd8, #3813c2);
+      top: 10%; left: 10%;
+      animation-delay: 0s;
+      animation-duration: 10s;
+    }
+    .bubble:nth-child(2) {
+      width: 180px; height: 180px;
+      background: linear-gradient(135deg, #4facfe, #00f2fe);
+      top: 60%; right: 12%;
+      animation-delay: -2s;
+      animation-duration: 9s;
+    }
+    .bubble:nth-child(3) {
+      width: 260px; height: 260px;
+      background: linear-gradient(135deg, #f093fb, #f5576c);
+      bottom: 5%; left: 55%;
+      animation-delay: -4s;
+      animation-duration: 11s;
+    }
+    .bubble:nth-child(4) {
+      width: 140px; height: 140px;
+      background: linear-gradient(135deg, #a18cd1, #fbc2eb);
+      top: 30%; right: 30%;
+      animation-delay: -6s;
+      animation-duration: 7s;
+    }
+    .bubble:nth-child(5) {
+      width: 200px; height: 200px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      top: 70%; left: 20%;
+      animation-delay: -3s;
+      animation-duration: 12s;
+    }
+    .bubble:nth-child(6) {
+      width: 160px; height: 160px;
+      background: linear-gradient(135deg, #fdcbf1, #e6dee9);
+      top: 15%; right: 8%;
+      animation-delay: -7s;
+      animation-duration: 8s;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      25%  { transform: translate(30px, -40px) scale(1.1); }
+      50%  { transform: translate(-20px, -80px) scale(0.95); }
+      75%  { transform: translate(-35px, -20px) scale(1.05); }
+    }
+
+    /* ---- 主卡片 ---- */
+    .login-container {
+      position: relative;
+      z-index: 1;
+      width: 420px;
+      padding: 50px 40px 45px;
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow:
+        0 8px 32px rgba(0, 0, 0, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      animation: card-in 0.8s cubic-bezier(0.22, 0.61, 0.36, 1);
+      transform-origin: center center;
+    }
+
+    @keyframes card-in {
+      0% {
+        opacity: 0;
+        transform: translateY(60px) scale(0.93);
+        filter: blur(8px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+      }
+    }
+
+    /* ---- 头像区域 ---- */
+    .avatar-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+    .avatar {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #4facfe, #00f2fe);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      color: #fff;
+      box-shadow:
+        0 4px 20px rgba(79, 172, 254, 0.35),
+        inset 0 1px 0 rgba(255,255,255,0.25);
+      animation: avatar-pulse 3s ease-in-out infinite;
+      user-select: none;
+    }
+    @keyframes avatar-pulse {
+      0%, 100% { box-shadow: 0 4px 20px rgba(79, 172, 254, 0.35); }
+      50%      { box-shadow: 0 4px 36px rgba(79, 172, 254, 0.6), 0 0 0 10px rgba(79,172,254,0.12); }
+    }
+
+    /* ---- 标题 ---- */
+    .title {
+      text-align: center;
+      color: #fff;
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+    }
+    .subtitle {
+      text-align: center;
+      color: rgba(255,255,255,0.55);
+      font-size: 13px;
+      margin-bottom: 32px;
+      letter-spacing: 0.5px;
+    }
+
+    /* ---- 输入组 ---- */
+    .input-group {
+      position: relative;
+      margin-bottom: 22px;
+    }
+    .input-group .icon {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 17px;
+      color: rgba(255,255,255,0.5);
+      transition: color 0.3s;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .input-group input {
+      width: 100%;
+      padding: 14px 16px 14px 48px;
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 14px;
+      background: rgba(255,255,255,0.06);
+      color: #fff;
+      font-size: 15px;
+      outline: none;
+      transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      letter-spacing: 0.5px;
+    }
+    .input-group input::placeholder {
+      color: rgba(255,255,255,0.3);
+    }
+    .input-group input:focus {
+      border-color: rgba(79, 172, 254, 0.7);
+      background: rgba(255,255,255,0.1);
+      box-shadow: 0 0 0 4px rgba(79, 172, 254, 0.12);
+    }
+    .input-group input:focus ~ .icon,
+    .input-group input:focus + .icon {
+      color: #4facfe;
+    }
+    /* focus 时定位 icon */
+    .input-group input:focus ~ .icon {
+      color: #4facfe;
+    }
+
+    /* 密码可见切换 */
+    .toggle-pwd {
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: rgba(255,255,255,0.45);
+      font-size: 18px;
+      cursor: pointer;
+      padding: 4px;
+      transition: color 0.3s;
+      z-index: 1;
+    }
+    .toggle-pwd:hover {
+      color: #4facfe;
+    }
+
+    /* ---- 选项行 ---- */
+    .options-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 28px;
+      font-size: 13px;
+    }
+    .remember {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: rgba(255,255,255,0.6);
+      cursor: pointer;
+      user-select: none;
+    }
+    .remember input {
+      display: none;
+    }
+    .checkmark {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      border: 1.5px solid rgba(255,255,255,0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s;
+      font-size: 11px;
+      color: transparent;
+    }
+    .remember input:checked ~ .checkmark {
+      background: #4facfe;
+      border-color: #4facfe;
+      color: #fff;
+    }
+    .forgot {
+      color: rgba(79,172,254,0.7);
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+    .forgot:hover {
+      color: #4facfe;
+      text-decoration: underline;
+    }
+
+    /* ---- 登录按钮 ---- */
+    .btn-login {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #4facfe, #00f2fe);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      cursor: pointer;
+      transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 6px 24px rgba(79, 172, 254, 0.3);
+    }
+    .btn-login:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 32px rgba(79, 172, 254, 0.45);
+    }
+    .btn-login:active {
+      transform: translateY(0);
+      box-shadow: 0 4px 16px rgba(79, 172, 254, 0.25);
+    }
+    /* 按钮波纹 */
+    .btn-login .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.4);
+      transform: scale(0);
+      animation: ripple 0.7s ease-out;
+      pointer-events: none;
+    }
+    @keyframes ripple {
+      to {
+        transform: scale(4);
+        opacity: 0;
+      }
+    }
+    /* loading spinner */
+    .btn-login.loading {
+      pointer-events: none;
+      color: transparent;
+    }
+    .btn-login .spinner {
+      display: none;
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 22px;
+      height: 22px;
+      border: 2.5px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+    }
+    .btn-login.loading .spinner {
+      display: block;
+    }
+    @keyframes spin {
+      to { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+
+    /* ---- 分割线 OR ---- */
+    .divider {
+      display: flex;
+      align-items: center;
+      margin: 28px 0 22px;
+    }
+    .divider::before,
+    .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: rgba(255,255,255,0.12);
+    }
+    .divider span {
+      color: rgba(255,255,255,0.35);
+      padding: 0 16px;
+      font-size: 12px;
+      letter-spacing: 1px;
+    }
+
+    /* ---- 社交登录图标 ---- */
+    .social-btns {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      margin-bottom: 10px;
+    }
+    .social-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.15);
+      background: rgba(255,255,255,0.05);
+      color: rgba(255,255,255,0.6);
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.35s;
+      text-decoration: none;
+    }
+    .social-btn:hover {
+      background: rgba(255,255,255,0.14);
+      border-color: rgba(255,255,255,0.3);
+      color: #fff;
+      transform: translateY(-3px);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.2);
+    }
+
+    /* ---- 注册提示 ---- */
+    .signup-hint {
+      text-align: center;
+      color: rgba(255,255,255,0.45);
+      font-size: 13px;
+      margin-top: 24px;
+    }
+    .signup-hint a {
+      color: #4facfe;
+      text-decoration: none;
+      font-weight: 500;
+      margin-left: 4px;
+      transition: color 0.3s;
+    }
+    .signup-hint a:hover {
+      color: #7ec8ff;
+    }
+
+    /* ---- Toast 提示 ---- */
+    .toast {
+      position: fixed;
+      top: 30px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-120px);
+      background: rgba(0,0,0,0.75);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #fff;
+      padding: 12px 28px;
+      border-radius: 30px;
+      font-size: 14px;
+      z-index: 99;
+      letter-spacing: 0.5px;
+      pointer-events: none;
+      transition: transform 0.45s cubic-bezier(0.22, 0.61, 0.36, 1);
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+    .toast.success {
+      background: rgba(46, 204, 113, 0.85);
+    }
+    .toast.error {
+      background: rgba(231, 76, 60, 0.85);
+    }
+
+    /* ---- 响应式 ---- */
+    @media (max-width: 480px) {
+      .login-container {
+        width: 90%;
+        padding: 36px 24px 32px;
+        border-radius: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 动态背景 -->
+  <div class="bg-bubbles">
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+  </div>
+
+  <!-- Toast 提示 -->
+  <div class="toast" id="toast"></div>
+
+  <!-- 登录卡片 -->
+  <div class="login-container" id="loginCard">
+    <!-- 头像 -->
+    <div class="avatar-wrap">
+      <div class="avatar">🔐</div>
+    </div>
+
+    <!-- 标题 -->
+    <h1 class="title">Welcome Back</h1>
+    <p class="subtitle">登录您的账号继续探索</p>
+
+    <!-- 表单 -->
+    <form id="loginForm" autocomplete="off">
+
+      <!-- 账号 -->
+      <div class="input-group">
+        <span class="icon">👤</span>
+        <input type="text" id="username" placeholder="请输入账号" required autocomplete="off">
+      </div>
+
+      <!-- 密码 -->
+      <div class="input-group">
+        <span class="icon">🔒</span>
+        <input type="password" id="password" placeholder="请输入密码" required autocomplete="off">
+        <button type="button" class="toggle-pwd" id="togglePwd" tabindex="-1">👁️</button>
+      </div>
+
+      <!-- 记住我 & 忘记密码 -->
+      <div class="options-row">
+        <label class="remember">
+          <input type="checkbox" id="remember">
+          <span class="checkmark">✓</span>
+          记住我
+        </label>
+        <a href="#" class="forgot">忘记密码?</a>
+      </div>
+
+      <!-- 登录 -->
+      <button type="submit" class="btn-login" id="btnLogin">
+        <span class="btn-text">登 录</span>
+        <span class="spinner"></span>
+      </button>
+    </form>
+
+    <!-- 分割线 -->
+    <div class="divider"><span>OR</span></div>
+
+    <!-- 社交登录 -->
+    <div class="social-btns">
+      <a href="#" class="social-btn" title="Google">G</a>
+      <a href="#" class="social-btn" title="GitHub">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.205 11.387.6.111.82-.261.82-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.218.694.825.576C20.565 21.796 24 17.297 24 12c0-6.63-5.37-12-12-12z"/></svg>
+      </a>
+      <a href="#" class="social-btn" title="微信">微</a>
+    </div>
+
+    <!-- 注册 -->
+    <p class="signup-hint">
+      还没有账号？<a href="#">立即注册</a>
+    </p>
+  </div>
+
+  <script>
+    (function () {
+      // ---- DOM ----
+      const form = document.getElementById('loginForm');
+      const btnLogin = document.getElementById('btnLogin');
+      const togglePwd = document.getElementById('togglePwd');
+      const pwdInput = document.getElementById('password');
+      const username = document.getElementById('username');
+      const toast = document.getElementById('toast');
+
+      // ---- 密码可见切换 ----
+      togglePwd.addEventListener('click', () => {
+        const isPassword = pwdInput.type === 'password';
+        pwdInput.type = isPassword ? 'text' : 'password';
+        togglePwd.textContent = isPassword ? '🙈' : '👁️';
+      });
+
+      // ---- Toast ----
+      let toastTimer;
+      function showToast(msg, type = '') {
+        clearTimeout(toastTimer);
+        toast.textContent = msg;
+        toast.className = 'toast show ' + type;
+        toastTimer = setTimeout(() => {
+          toast.classList.remove('show');
+        }, 2200);
+      }
+
+      // ---- 按钮波纹 ----
+      btnLogin.addEventListener('click', function (e) {
+        const ripple = document.createElement('span');
+        ripple.className = 'ripple';
+        const rect = btnLogin.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height);
+        ripple.style.width = ripple.style.height = size + 'px';
+        ripple.style.left = (e.clientX - rect.left - size / 2) + 'px';
+        ripple.style.top = (e.clientY - rect.top - size / 2) + 'px';
+        btnLogin.appendChild(ripple);
+        ripple.addEventListener('animationend', () => ripple.remove());
+      });
+
+      // ---- 表单提交 ----
+      form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+
+        const u = username.value.trim();
+        const p = pwdInput.value.trim();
+
+        if (!u) {
+          showToast('请输入账号', 'error');
+          username.focus();
+          shake(username);
+          return;
+        }
+        if (!p) {
+          showToast('请输入密码', 'error');
+          pwdInput.focus();
+          shake(pwdInput);
+          return;
+        }
+
+        // 模拟登录 loading
+        btnLogin.classList.add('loading');
+        await sleep(1500);
+
+        // 模拟验证 (demo: admin / 123456)
+        if (u === 'admin' && p === '123456') {
+          btnLogin.classList.remove('loading');
+          showToast('✅ 登录成功，正在跳转...', 'success');
+          // 这里可跳转
+        } else {
+          btnLogin.classList.remove('loading');
+          showToast('❌ 账号或密码错误', 'error');
+          shake(form);
+        }
+      });
+
+      function sleep(ms) {
+        return new Promise(r => setTimeout(r, ms));
+      }
+
+      function shake(el) {
+        el.style.animation = 'none';
+        void el.offsetWidth; // reflow
+        el.style.animation = 'shake 0.5s ease';
+        el.addEventListener('animationend', function handler() {
+          el.style.animation = '';
+          el.removeEventListener('animationend', handler);
+        });
+      }
+
+      // shake keyframes (注入)
+      const shakeStyle = document.createElement('style');
+      shakeStyle.textContent = `
+        @keyframes shake {
+          0%,100% { transform: translateX(0); }
+          15%  { transform: translateX(-8px); }
+          30%  { transform: translateX(8px); }
+          45%  { transform: translateX(-6px); }
+          60%  { transform: translateX(6px); }
+          75%  { transform: translateX(-3px); }
+          90%  { transform: translateX(3px); }
+        }
+      `;
+      document.head.appendChild(shakeStyle);
+
+      // ---- 回车切换焦点 ----
+      username.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          pwdInput.focus();
+        }
+      });
+
+      console.log('✨ Glass Login Ready — 玻璃登录界面已就绪');
+    })();
+  </script>
+</body>
+</html>
